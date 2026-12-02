@@ -1,31 +1,31 @@
 import streamlit as st
-import requests
 import pandas as pd
+import json
+
+# Import backend engines directly
+from skill_gap_engine import SkillGapEngine
+from recommendation_engine import IDPRecommender
+from idp_generator import IDPGenerator
 
 st.set_page_config(page_title="Employee IDP Recommendation System", layout="wide")
 
 st.title("🚀 Intelligent Individual Development Plan (IDP) Generator")
 st.markdown("Automate skill gap analysis and generate personalized quarterly learning paths.")
 
-# FastAPI backend base URL
-API_URL = "http://127.0.0.1:8000"
-
-# Fetch available roles and benchmarks from backend API
+# Load role benchmarks directly from local file
 @st.cache_data
-def get_roles_and_benchmarks():
+def load_benchmarks():
     try:
-        res = requests.get(f"{API_URL}/api/roles")
-        if res.status_code == 200:
-            data = res.json()
-            return data.get("roles", []), data.get("benchmarks", {})
+        with open("role_benchmarks.json", "r") as f:
+            benchmarks = json.load(f)
+        return list(benchmarks.keys()), benchmarks
     except Exception:
-        pass
-    return [], {}
+        return [], {}
 
-roles, role_benchmarks = get_roles_and_benchmarks()
+roles, role_benchmarks = load_benchmarks()
 
 if not roles:
-    st.error("⚠️ Could not connect to FastAPI backend or load roles. Make sure your server is running (`python -m uvicorn main:app --reload`).")
+    st.error("⚠️ Could not load `role_benchmarks.json`. Make sure the file is in your repository.")
 else:
     with st.form("idp_form"):
         st.subheader("Employee Profile Input")
@@ -40,7 +40,6 @@ else:
         st.subheader(f"Current Skill Proficiencies for: {target_role} (Scale 1-5)")
         st.markdown("Rate your current proficiency across core competencies for this role:")
 
-        # Dynamic interactive skill sliders based on the selected role's benchmark requirements
         current_skills = {}
         if target_role in role_benchmarks:
             required_skills = role_benchmarks[target_role]
@@ -56,51 +55,69 @@ else:
         submitted = st.form_submit_button("Generate IDP Roadmap")
 
     if submitted:
-        payload = {
-            "name": employee_name,
-            "target_role": target_role,
-            "current_skills": current_skills
-        }
-
         with st.spinner("Analyzing skill gaps and sequencing quarterly roadmap..."):
             try:
-                response = requests.post(f"{API_URL}/api/generate-idp", json=payload)
-                if response.status_code == 200:
-                    data = response.json()
-                    st.success("IDP Generated Successfully!")
+                # Initialize engines locally
+                gap_engine = SkillGapEngine(benchmarks_path="role_benchmarks.json", employees_path="employees_baseline.csv")
+                rec_engine = IDPRecommender(catalog_path="learning_catalog.csv")
+                idp_engine = IDPGenerator()
 
-                    # Display results in tabs
-                    tab1, tab2, tab3 = st.tabs(["📊 Skill Gaps", "⭐ Recommendations", "📅 Quarterly Roadmap (Q1-Q4)"])
+                # Compute Gaps
+                target_skills = gap_engine.role_benchmarks.get(target_role, {})
+                gaps = []
+                for skill, req_level in target_skills.items():
+                    curr_level = current_skills.get(skill, 1)
+                    gap_score = max(0, req_level - curr_level)
+                    priority = "Critical" if gap_score >= 3 else ("Moderate" if gap_score > 0 else "Proficient")
+                    gaps.append({
+                        "Skill": skill,
+                        "Current_Proficiency": curr_level,
+                        "Target_Proficiency": req_level,
+                        "Skill_Gap_Score": gap_score,
+                        "Priority": priority
+                    })
+                gaps_df = pd.DataFrame(gaps)
 
-                    with tab1:
-                        st.subheader("Detected Skill Deficiencies")
-                        gaps_df = pd.DataFrame(data.get("skill_gaps", []))
-                        if not gaps_df.empty:
-                            st.dataframe(gaps_df, use_container_width=True)
-                        else:
-                            st.info("No skill gaps detected! You meet or exceed all benchmarks.")
+                # Generate Recommendations
+                recs = rec_engine.generate_recommendations(gaps_df)
+                recs_df = pd.DataFrame(recs) if isinstance(recs, list) else recs
 
-                    with tab2:
-                        st.subheader("Ranked Training Catalog Matches")
-                        recs_df = pd.DataFrame(data.get("recommendations", []))
-                        if not recs_df.empty:
-                            st.dataframe(recs_df, use_container_width=True)
-                        else:
-                            st.info("No recommendations required.")
-
-                    with tab3:
-                        st.subheader("Chronological Execution Schedule")
-                        schedule = data.get("quarterly_schedule", {})
-                        for quarter, items in schedule.items():
-                            with st.expander(f"📌 {quarter} Roadmap Items ({len(items)} assigned)"):
-                                if items:
-                                    for item in items:
-                                        action_title = item.get('Action_Item', item.get('title', item.get('Resource_Name', '')))
-                                        skill_name = item.get('Skill_To_Develop', item.get('Skill', ''))
-                                        st.markdown(f"- **{skill_name}**: {action_title} *(Type: {item.get('Type')}, Priority: {item.get('Priority')})*")
-                                else:
-                                    st.write("No modules scheduled for this quarter.")
+                # Build Quarterly Schedule
+                idp_result = idp_engine.build_timeline_plan(recs_df)
+                
+                schedule = {}
+                if isinstance(idp_result, pd.DataFrame) and not idp_result.empty:
+                    for quarter, group in idp_result.groupby("Target_Quarter"):
+                        schedule[quarter] = group.to_dict(orient="records")
                 else:
-                    st.error(f"API Error: {response.json().get('detail', 'Unknown error')}")
+                    schedule = {"Q1 (Immediate)": []}
+
+                recs_output = recs_df.to_dict(orient="records") if isinstance(recs_df, pd.DataFrame) and not recs_df.empty else []
+
+                st.success("IDP Generated Successfully!")
+
+                # Display Results in Tabs
+                tab1, tab2, tab3 = st.tabs(["📊 Skill Gaps", "⭐ Recommendations", "📅 Quarterly Roadmap (Q1-Q4)"])
+
+                with tab1:
+                    st.subheader("Detected Skill Deficiencies")
+                    st.dataframe(gaps_df, use_container_width=True)
+
+                with tab2:
+                    st.subheader("Ranked Training Catalog Matches")
+                    st.dataframe(pd.DataFrame(recs_output), use_container_width=True)
+
+                with tab3:
+                    st.subheader("Chronological Execution Schedule")
+                    for quarter, items in schedule.items():
+                        with st.expander(f"📌 {quarter} Roadmap Items ({len(items)} assigned)"):
+                            if items:
+                                for item in items:
+                                    action_title = item.get('Action_Item', item.get('title', item.get('Resource_Name', '')))
+                                    skill_name = item.get('Skill_To_Develop', item.get('Skill', ''))
+                                    st.markdown(f"- **{skill_name}**: {action_title} *(Type: {item.get('Type')}, Priority: {item.get('Priority')})*")
+                            else:
+                                st.write("No modules scheduled for this quarter.")
+
             except Exception as e:
-                    st.error(f"Failed to connect to backend API: {e}")
+                st.error(f"Error generating IDP: {e}")
