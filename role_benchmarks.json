@@ -1,0 +1,107 @@
+{
+  "Data Scientist": {
+    "Python": 5,
+    "Data Analysis & Machine Learning": 5,
+    "SQL & Databases": 4,
+    "Statistics & Probability": 4,
+    "System Architecture & Scalability": 3
+  },
+  "Machine Learning Engineer": {
+    "Python": 5,
+    "Deep Learning & MLOps": 5,
+    "System Architecture & Scalability": 4,
+    "Data Pipelines & ETL": 4,
+    "Docker & Kubernetes": 4
+  },
+  "Data Engineer": {
+    "SQL & Databases": 5,
+    "Data Pipelines & ETL": 5,
+    "Python": 4,
+    "Cloud Computing (AWS/Azure)": 4,
+    "System Architecture & Scalability": 4
+  },
+  "Business Intelligence Analyst": {
+    "Data Visualization (PowerBI/Tableau)": 5,
+    "SQL & Databases": 5,
+    "Business Acumen": 4,
+    "Data Analysis & Machine Learning": 3,
+    "Communication & Presentation": 4
+  },
+  "Frontend Developer": {
+    "JavaScript/TypeScript & React": 5,
+    "HTML5 & CSS3": 5,
+    "UI/UX Design Principles": 4,
+    "Web Performance & Optimization": 4,
+    "Agile Methods & Project Delivery": 3
+  },
+  "Backend Developer": {
+    "System Architecture & Scalability": 5,
+    "SQL & Databases": 4,
+    "API Design (REST/gRPC)": 5,
+    "Python/Java/Go": 5,
+    "Docker & Kubernetes": 3
+  },
+  "Full Stack Engineer": {
+    "JavaScript/TypeScript & React": 4,
+    "Python/Node.js": 4,
+    "SQL & Databases": 4,
+    "System Architecture & Scalability": 4,
+    "API Design (REST/gRPC)": 4
+  },
+  "DevOps / Cloud Engineer": {
+    "Docker & Kubernetes": 5,
+    "CI/CD Automation": 5,
+    "Cloud Computing (AWS/Azure)": 5,
+    "Linux Systems & Shell": 4,
+    "Infrastructure as Code (Terraform)": 4
+  },
+  "Cybersecurity Engineer": {
+    "Network Security & Protocols": 5,
+    "Ethical Hacking & Penetration Testing": 4,
+    "Security Compliance & Auditing": 4,
+    "Linux Systems & Shell": 4,
+    "Incident Response": 5
+  },
+  "Product Manager": {
+    "User Research & UX": 5,
+    "Product Strategy & Roadmap": 5,
+    "Agile Methods & Project Delivery": 5,
+    "Business Acumen": 4,
+    "Data Analysis & Machine Learning": 3
+  },
+  "Engineering Manager": {
+    "Leadership & Mentorship": 5,
+    "Agile Methods & Project Delivery": 5,
+    "System Architecture & Scalability": 4,
+    "Strategic Planning": 4,
+    "Communication & Presentation": 5
+  },
+  "Scrum Master / Agile Coach": {
+    "Agile Methods & Project Delivery": 5,
+    "Team Facilitation & Coaching": 5,
+    "Conflict Resolution": 4,
+    "Communication & Presentation": 4,
+    "Leadership & Mentorship": 3
+  },
+  "Solutions Architect": {
+    "System Architecture & Scalability": 5,
+    "Cloud Computing (AWS/Azure)": 5,
+    "Security Architecture": 4,
+    "Business Acumen": 4,
+    "Communication & Presentation": 4
+  },
+  "QA Automation Engineer": {
+    "Automated Testing (Selenium/PyTest)": 5,
+    "Python/Java": 4,
+    "CI/CD Automation": 4,
+    "Agile Methods & Project Delivery": 3,
+    "API Design (REST/gRPC)": 3
+  },
+  "UI/UX Designer": {
+    "User Research & UX": 5,
+    "Figma & Wireframing": 5,
+    "Prototyping & Usability Testing": 4,
+    "Communication & Presentation": 4,
+    "HTML5 & CSS3": 3
+  }
+}

@@ -1,0 +1,11 @@
+resource_id,title,skill,type,level_boost
+RES_01,User Research & UX Methodologies,User Research,Online Course,3
+RES_02,Agile & Scrum Master Certification,Agile Frameworks,Certification,2
+RES_03,Product Strategy & Market Positioning,Product Strategy,Internal Workshop,2
+RES_04,Advanced Data Analytics for Managers,Data Analysis,Online Course,2
+RES_05,Engineering Leadership & Mentorship Program,Leadership,Mentorship,2
+RES_06,Applied Machine Learning Specialization,Machine Learning,Online Course,3
+RES_07,System Design & Distributed Systems,System Design,Internal Workshop,3
+RES_08,AWS & Cloud Architecture Fundamentals,Cloud Computing,Certification,2
+RES_09,Advanced Python & Software Architecture,Python,Online Course,2
+RES_10,Docker & Kubernetes Operations,Docker & Kubernetes,Internal Project,2
